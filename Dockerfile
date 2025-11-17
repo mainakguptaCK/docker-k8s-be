@@ -1,17 +1,18 @@
-#Use an official image of Node.js runtime
-FROM node:22-alpine
+# ---- Stage 1 ------ Build Stage
+FROM node:22-alpine AS builder
 
-#Set the working directory inside the container
 WORKDIR /app
 
-# Copy all package json files in the working directory
-COPY package*.json ./
+COPY package*.json .
 
-# Install dependencies in the container
 RUN npm install
 
 COPY . .
 
-ENV PORT = 3000
-
-CMD ["node", "index.js"]
+# ---- Stage 2 ---- Production Stage
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=builder /app /app
+EXPOSE 3000
+ENV PORT=3000
+CMD ["node","server.js "]
